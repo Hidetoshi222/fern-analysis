@@ -8,6 +8,30 @@ usethis::use_git()
 #アクセス切れたら再実行。githubからトークン所得する
 # usethis::create_github_token()
 # gitcreds::gitcreds_set()
+# usethis::use_git_ignore(c("data_raw/", "results/"))
 
-usethis::use_git_ignore(c("data_raw/", "results/"))
+library(tidyverse)
+library(rgbif)
 
+ferns_gbif <- occ_search(
+  scientificName = "Hymenophyllaceae",   # コケシノブ科
+  country        = "JP",                  # 日本
+  hasCoordinate  = TRUE,                  # 緯度経度がある
+  basisOfRecord  = "PRESERVED_SPECIMEN",  # 標本
+  year           = "1980,2026",           # 1980年以降
+  limit          = 10000
+)
+
+ferns_gbif$meta$count
+
+ferns_raw <- ferns_gbif$data
+
+#select only needed columns
+ferns_raw <- ferns_raw |>
+  select(
+    key, species, scientificName, taxonRank,
+    decimalLatitude, decimalLongitude, coordinateUncertaintyInMeters,
+    year, institutionCode, catalogNumber
+  )
+
+write_csv(ferns_raw, "data_raw/hymenophyllaceae_gbif.csv")
