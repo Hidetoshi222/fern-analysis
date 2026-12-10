@@ -35,3 +35,6 @@ ferns_raw <- ferns_raw |>
   )
 
 write_csv(ferns_raw, "data_raw/hymenophyllaceae_gbif.csv")
+
+
+ferns_raw <- read.csv("data_raw/hymenophyllaceae_gbif.csv")
