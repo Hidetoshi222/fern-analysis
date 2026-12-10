@@ -60,3 +60,12 @@ ferns_raw |>
   count(species, sort = TRUE) |>
   head(5)
 
+ferns <- ferns_raw |>
+  filter(!is.na(species)) |>                          # 種名がある
+  mutate(coordinateUncertaintyInMeters =
+           replace_na(coordinateUncertaintyInMeters, 0)) |> # 誤差 NA → 0
+  filter(coordinateUncertaintyInMeters <= 10000) |>    # 座標の誤差 10km 以下
+  select(species, lat = decimalLatitude, long = decimalLongitude) |>
+  distinct()                                           # 重複を除く
+
+ferns
