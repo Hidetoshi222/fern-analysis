@@ -151,4 +151,3 @@ ggplot() +
   labs(x = NULL, y = NULL, fill = "PD") +
   theme_bw()
 ggsave("results/pd_map.png", width = 6, height = 6)
-
