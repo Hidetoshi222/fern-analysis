@@ -124,3 +124,12 @@ richness |>
   theme_bw()
 ggsave("results/richness_by_lat.png", width = 6, height = 6)
 
+ferns_raw |>
+  filter(!is.na(species), species != "") |>
+  count(species, sort = TRUE) |>
+  head(10) |>
+  ggplot(aes(x = n, y = reorder(species, n))) +
+  geom_col() +
+  labs(x = "記録数", y = NULL) +
+  theme_bw()
+
