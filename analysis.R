@@ -112,3 +112,15 @@ richness_map <- ggplot() +
   labs(x = NULL, y = NULL, fill = "Richness") +
   theme_bw()
 ggsave("results/richness_map.png", richness_map, width = 6, height = 6)
+
+richness |>
+  group_by(lat_cell) |>
+  summarise(mean_richness = mean(richness), .groups = "drop") |>
+  # 種が記録されたセルのみで平均
+  ggplot(aes(x = lat_cell, y = mean_richness)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "緯度", y = "平均種数") +
+  theme_bw()
+ggsave("results/richness_by_lat.png", width = 6, height = 6)
+
