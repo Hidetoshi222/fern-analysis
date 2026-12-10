@@ -38,3 +38,25 @@ write_csv(ferns_raw, "data_raw/hymenophyllaceae_gbif.csv")
 
 
 ferns_raw <- read.csv("data_raw/hymenophyllaceae_gbif.csv")
+ferns_raw
+
+ferns_raw |>
+  select(species, lat = decimalLatitude, Long = decimalLatitude)
+
+ferns_raw |>
+  filter(year >= 2020)
+
+ferns_raw |>
+  filter(!is.na(coordinateUncertaintyInMeters)) |>
+  mutate(uncertainty_km = coordinateUncertaintyInMeters / 1000) |>
+  select(coordinateUncertaintyInMeters, uncertainty_km)
+ferns_raw |>
+  count(taxonRank, sort = TRUE)
+ferns_raw |>
+  distinct(species) |>
+  nrow()
+
+ferns_raw |>
+  count(species, sort = TRUE) |>
+  head(5)
+
