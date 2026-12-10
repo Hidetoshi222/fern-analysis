@@ -91,3 +91,8 @@ ferns_raw |>
   labs(x = "記録数", y = NULL) +
   theme_bw()
 
+library(ape)
+library(ftolr)
+
+fern_tree <- ft_tree(drop_og = TRUE)
+fern_tree
