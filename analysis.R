@@ -95,4 +95,60 @@ library(ape)
 library(ftolr)
 
 fern_tree <- ft_tree(drop_og = TRUE)
-fern_tree
+
+ferns_grid <- ferns_grid |>
+  mutate(species_tree = str_replace(species, " ", "_"))
+
+species_list <- ferns_grid |>
+  distinct(species_tree) |>
+  mutate(in_tree = species_tree %in% fern_tree$tip.label)
+
+species_list |>
+  count(in_tree)
+
+species_list |>
+  filter(!in_tree)
+
+hymeno_tree <- keep.tip(
+  fern_tree,
+  species_list |>
+    filter(in_tree) |>
+    pull(species_tree)
+)
+plot(hymeno_tree, cex = 0.8)
+
+calc_pd <- function(species, tree) {
+  sub_tree <- keep.tip(tree, species)   # 群集の種だけの系統樹
+  sum(sub_tree$edge.length)             # 枝の長さの合計
+}
+
+calc_pd(c("Hymenophyllum_barbatum", "Crepidomanes_parvulum"), hymeno_tree)
+calc_pd(c("Hymenophyllum_barbatum", "Hymenophyllum_polyanthos"), hymeno_tree)
+
+pd_by_cell <- ferns_grid |>
+  filter(species_tree %in% hymeno_tree$tip.label) |>
+  group_by(lat_cell, long_cell) |>
+  filter(n() >= 2) |>                     # 2種以上の地点
+  summarize(
+    richness = n(),
+    pd       = calc_pd(species_tree, hymeno_tree),
+    .groups  = "drop"
+  )
+
+ggplot(pd_by_cell, aes(x = richness, y = pd)) +
+  geom_point() +
+  labs(x = "richness", y = "PD") +
+  theme_bw()
+ggsave("results/richness_pd_scatter.png", width = 6, height = 6)
+
+ggplot() +
+  geom_sf(data = japan, fill = "grey90", color = "grey60") +
+  geom_tile(
+    data = pd_by_cell,
+    aes(x = long_cell, y = lat_cell, fill = pd)
+  ) +
+  scale_fill_viridis_c() +
+  labs(x = NULL, y = NULL, fill = "PD") +
+  theme_bw()
+ggsave("results/pd_map.png", width = 6, height = 6)
+
